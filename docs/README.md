@@ -15,6 +15,10 @@ Research to give the expert agent team shared context. Last updated **December 2
 | 07 | [Marketing](07-marketing.md) | Positioning, cheap B2B channels, chambers, on-machine promotions, leave-behind checklist |
 | 08 | [Biggest Risks](08-risks.md) | A 14-item risk register with mitigations; insurance gaps to close |
 
+## Team & project
+- [expert-roster.md](expert-roster.md): all 20 advisor agents, one-line job descriptions, and shared skills
+- [project/status.md](project/status.md) and [project/decision-log.md](project/decision-log.md): maintained by the Project Manager
+
 ## Earlier documents
 - [vending-machine-business-research.md](vending-machine-business-research.md): first-pass overview, including notes for the lead-tracking app
 - [agent-team.md](agent-team.md): the specialist agent roster, models and limits

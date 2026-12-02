@@ -1,5 +1,7 @@
 # Vending Business Agent Team
 
+> **Update (Dec 2, 2026):** the team is now **20 agents**, including a **Project Manager** you talk to instead of individual agents. See [expert-roster.md](expert-roster.md) for the full roster and shared skills. The table below covers the original 13.
+
 Thirteen specialist Claude Code subagents live in `.claude/agents/`. Each one has its own expertise, a model matched to the job, and hard limits so no agent runs away.
 
 ## Roster
