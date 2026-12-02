@@ -20,4 +20,6 @@ Jade reads **everything in this folder before answering**. Put documents here th
 3. Newer, dated documents win over older ones. Mark outdated files `SUPERSEDED` at the top instead of deleting them.
 
 ## Contents
-_(empty: add documents and list them here)_
+- `Royal Replenish, LLC Business Card.pdf`: current business card (owner-supplied)
+- `RoyalReplenish Brochures - 2.png.png`: current brochure (owner-supplied)
+- `2026-12-02-brochure-review.md`: team review of the card and brochure: wording fixes, missing items, deal sheet (pending owner approval)

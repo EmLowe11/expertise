@@ -1,3 +1,4 @@
 # Private financial data stays on this machine. Never commit it.
 finance/
 .claude/agent-memory-local/
+exports/_build/
