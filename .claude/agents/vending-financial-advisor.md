@@ -6,6 +6,14 @@ disallowedTools: Agent, Write, Edit
 model: opus
 effort: high
 maxTurns: 20
+skills:
+  - handoff-protocol
+  - decision-synthesis
+  - source-verified-web-research
+  - florida-sales-tax-by-county
+  - unit-economics-model
+  - placement-agreement-terms
+  - risk-register-and-hurricane-playbook
 color: green
 ---
 

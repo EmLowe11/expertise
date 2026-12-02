@@ -6,6 +6,13 @@ disallowedTools: Agent, Write, Edit
 model: sonnet
 effort: medium
 maxTurns: 15
+skills:
+  - handoff-protocol
+  - source-verified-web-research
+  - florida-vending-compliance
+  - florida-sales-tax-by-county
+  - sales-csv-ledger-analysis
+  - florida-employment-basics
 color: cyan
 ---
 

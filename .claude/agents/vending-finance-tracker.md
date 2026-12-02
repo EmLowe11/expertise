@@ -6,6 +6,13 @@ disallowedTools: Agent, WebSearch, WebFetch
 model: sonnet
 effort: medium
 maxTurns: 15
+skills:
+  - handoff-protocol
+  - florida-vending-compliance
+  - florida-sales-tax-by-county
+  - unit-economics-model
+  - sales-csv-ledger-analysis
+  - cashless-and-telemetry
 memory: local
 color: green
 ---

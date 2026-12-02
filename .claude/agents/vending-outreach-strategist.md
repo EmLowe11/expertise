@@ -5,6 +5,16 @@ disallowedTools: Agent, Bash, Edit, NotebookEdit
 model: sonnet
 effort: medium
 maxTurns: 20
+skills:
+  - handoff-protocol
+  - sanford-orlando-market-context
+  - source-verified-web-research
+  - site-qualification-scoring
+  - lead-tracker-schema
+  - brand-voice-and-copywriting
+  - can-spam-and-outreach-compliance
+  - owner-approval-gate
+  - route-and-visit-scheduling
 color: orange
 hooks:
   PreToolUse:

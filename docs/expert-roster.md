@@ -2,9 +2,9 @@
 
 _The consultant's bench for launching a vending business in Orlando / Sanford, FL. Built from the research in [`docs/README.md`](README.md). Last updated December 2, 2026._
 
-**20 agents**: 13 existing (kept unchanged) + **7 new**. Every agent file is in `.claude/agents/`.
+**21 agents** (13 original + 7 added Dec 2 + the `vending-team-architect` meta agent) and **23 shared skills**. Agents live in `.claude/agents/`; skills live in `.claude/skills/<name>/SKILL.md` and are preloaded into each agent through its `skills:` field.
 
-**You talk to one agent: the Project Manager.** It delegates to the others, passes information between them, sends real decisions to the Executive, and reports back to you. The repo's `CLAUDE.md` makes every new session act as the PM automatically. In the terminal you can also run `claude --agent vending-project-manager`.
+**You talk to one agent: the Project Manager & Orchestrator.** It takes any question, brings in the right experts, has them work together, and returns one combined answer. The repo's `CLAUDE.md` makes every session act as the orchestrator automatically. In the terminal you can also run `claude --agent vending-project-manager`.
 
 ---
 
@@ -13,7 +13,8 @@ _The consultant's bench for launching a vending business in Orlando / Sanford, F
 ### Leadership & coordination
 | Agent | Status | Model | One-line job description |
 |---|---|---|---|
-| `vending-project-manager` | **NEW** | Sonnet (high) | Your single point of contact: plans the work, delegates to specialists, relays their outputs, tracks status and decisions, and reports back briefly. |
+| `vending-project-manager` | **ORCHESTRATOR** | Sonnet (high) | Your single point of contact: takes any question, picks the experts, has them work together, and returns one combined answer. Also tracks status and decisions. |
+| `vending-team-architect` | **META** | Opus (high) | Creates new agents and skills and improves existing ones to the official Claude Code format, then validates the whole team. |
 | `vending-executive` | existing | Opus (high) | Acting CEO: weighs specialist reports, resolves conflicts, and makes the GO / NO-GO / GO-IF call with a 30-day plan. |
 
 ### Business strategy & market
@@ -61,7 +62,8 @@ _The consultant's bench for launching a vending business in Orlando / Sanford, F
 ### Why these 7 were added (gaps found in the research)
 | New agent | Research gap it fills |
 |---|---|
-| Project Manager | You asked for one point of contact. No existing agent could delegate. |
+| Project Manager & Orchestrator | You asked for one point of contact that combines expert answers. No existing agent could delegate. |
+| Team Architect (meta) | Lets the team grow and improve itself: new experts, new skills, better prompts. |
 | Market Analyst | Each research file ends with **open questions**, and competitor and incumbent data goes stale (`01`–`03`). |
 | Brand Designer | The outreach agent needs a logo, flyer and pamphlet that don't exist yet. Marketing writes copy but can't make files. |
 | Account Manager | Risk #2 is **losing sites through poor service or at renewal** (`08`). Nobody owned retention. |
@@ -72,7 +74,7 @@ _The consultant's bench for launching a vending business in Orlando / Sanford, F
 ### Model mix
 | Model | Count | Used for |
 |---|---|---|
-| **Opus** | 3 | High-stakes judgment: Executive, Legal, Financial Advisor |
+| **Opus** | 4 | High-stakes judgment: Executive, Legal, Financial Advisor, Team Architect |
 | **Sonnet** | 15 | Skilled specialist work: research, writing, analysis, coordination, code, design |
 | **Haiku** | 2 | Simple, repeatable tasks: Bid Watcher, Account Manager |
 
@@ -80,15 +82,15 @@ _The consultant's bench for launching a vending business in Orlando / Sanford, F
 
 ## 2. Shared skills
 
-A **skill** is a reusable know-how package (instructions, checklists, templates, reference data). Each skill below is written once and loaded by every agent that needs it. These are definitions to build next as `.claude/skills/<name>/SKILL.md`, then attach to agents with the `skills:` field.
+A **skill** is a reusable know-how package (instructions, checklists, templates, scripts). Each skill is written once in `.claude/skills/<name>/SKILL.md` and **preloaded in full** into every agent that lists it under `skills:`. Skills with scripts: `unit-economics-model` (profit and max-commission calculator), `sales-csv-ledger-analysis` (ledger summary), `document-and-print-design` (HTML→PDF/PNG), `agent-and-skill-authoring` (team validator and Bash guard).
 
 | # | Skill | What it gives the agent | Used by |
 |---|---|---|---|
-| 1 | `handoff-protocol` | Standard report format (Answer · Why · Risks · **Handoffs** · Confidence), word limits, and how to name which agent must weigh in next | **All 20 agents** |
+| 1 | `handoff-protocol` | Standard report format (Answer · Why · Risks · **Handoffs** · Confidence), word limits, and how to name which agent must weigh in next | **All 21 agents** |
 | 2 | `delegation-and-status-tracking` | How to split work, write self-contained briefs, run tasks in parallel vs. in sequence, and update `status.md` / `decision-log.md` | project-manager, executive |
 | 3 | `decision-synthesis` | Compare recommendations, surface conflicts, state trade-offs, and decide GO / NO-GO / GO-IF | executive, project-manager, financial-advisor |
 | 4 | `sanford-orlando-market-context` | Key facts from `docs/01`–`03`: growth, industrial parks, SFB airport, employers, competitors | market-analyst, location-scout, marketing, sales-closer, outreach-strategist, executive, proposal-writer, project-manager |
-| 5 | `source-verified-web-research` | Prefer primary sources, flag vendor and SEO content, date every figure, respect search caps | legal-compliance, market-analyst, location-scout, bid-watcher, operations, equipment-tech, risk-insurance, hr-staffing, marketing, financial-advisor, accountant, proposal-writer, outreach-strategist |
+| 5 | `source-verified-web-research` | Prefer primary sources, flag vendor and SEO content, date every figure, respect search caps | legal-compliance, market-analyst, location-scout, bid-watcher, operations, equipment-tech, risk-insurance, hr-staffing, marketing, financial-advisor, accountant, proposal-writer, outreach-strategist, team-architect |
 | 6 | `site-qualification-scoring` | The 50+/day traffic, dwell-time and food-scarcity test; host-type ranking; a 1–10 lead score | location-scout, market-analyst, sales-closer, outreach-strategist, app-builder, account-manager |
 | 7 | `lead-tracker-schema` | The shared lead and account data fields and pipeline stages (Prospect → Installed / Lost) | location-scout, outreach-strategist, account-manager, app-builder, project-manager, sales-closer |
 | 8 | `florida-vending-compliance` | DOR DR-11 per county, Sanford → Seminole BTR order, F.S. 205.0537, DBPR fresh-food scope, ABT | legal-compliance, accountant, proposal-writer, risk-insurance, finance-tracker, operations |
@@ -98,7 +100,7 @@ A **skill** is a reusable know-how package (instructions, checklists, templates,
 | 12 | `placement-agreement-terms` | Clause checklist: term, commission base (gross vs. net), service level, insurance, removal, renewal | legal-compliance, sales-closer, account-manager, risk-insurance, proposal-writer, financial-advisor |
 | 13 | `brand-voice-and-copywriting` | Positioning line, proof points, tone, approved claims vs. claims needing verification | marketing, brand-designer, outreach-strategist, sales-closer, account-manager, proposal-writer |
 | 14 | `can-spam-and-outreach-compliance` | Honest subject line, physical address, opt-out, business-contacts-only, no data brokers | outreach-strategist, account-manager, marketing, legal-compliance |
-| 15 | `owner-approval-gate` | Never send, book, submit, buy or sign. Save drafts and ask "Approve, edit, or skip?" | outreach-strategist, account-manager, proposal-writer, project-manager, brand-designer |
+| 15 | `owner-approval-gate` | Never send, book, submit, buy or sign. Save drafts and ask "Approve, edit, or skip?" | outreach-strategist, account-manager, proposal-writer, project-manager, brand-designer, team-architect |
 | 16 | `document-and-print-design` | HTML/SVG layouts and PDF rendering with Playwright; Letter and tri-fold templates | brand-designer, proposal-writer, marketing |
 | 17 | `rfp-compliance-matrix` | Turn "shall/must" statements and required forms into a checklist; bid/no-bid criteria; set-asides | proposal-writer, bid-watcher, legal-compliance, executive |
 | 18 | `cashless-and-telemetry` | Nayax/Cantaloupe setup, fees, alerts, exports; 78% cashless trend; skimmer checks | equipment-tech, operations, finance-tracker, app-builder, market-analyst |
@@ -106,6 +108,7 @@ A **skill** is a reusable know-how package (instructions, checklists, templates,
 | 20 | `route-and-visit-scheduling` | Telemetry-driven restock routes, best visit windows by site type, drive-time clustering | operations, outreach-strategist, hr-staffing, project-manager |
 | 21 | `risk-register-and-hurricane-playbook` | Likelihood × impact scoring, mitigations, before / during / after storm steps | risk-insurance, executive, project-manager, operations, legal-compliance, financial-advisor |
 | 22 | `florida-employment-basics` | $15 minimum wage, contractor test (F.S. 440.02), workers' comp at 4+ employees, payroll taxes | hr-staffing, legal-compliance, accountant, risk-insurance |
+| 23 | `agent-and-skill-authoring` | Official subagent and skill format, model guide, mandatory guardrails, change workflow, `validate_team.py` | team-architect |
 
 ### Skills per agent (quick lookup)
 | Agent | Skills |
@@ -130,8 +133,9 @@ A **skill** is a reusable know-how package (instructions, checklists, templates,
 | hr-staffing | 1, 5, 20, 22 |
 | bid-watcher | 1, 5, 17 |
 | proposal-writer | 1, 4, 5, 8, 10, 12, 13, 15, 16, 17 |
+| team-architect | 1, 5, 15, 23 |
 
-**Most shared skills:** `handoff-protocol` (20 agents), `source-verified-web-research` (13), `sanford-orlando-market-context` (8), and `unit-economics-model` (7). Build these first.
+**Most shared skills:** `handoff-protocol` (21 agents), `source-verified-web-research` (14), `sanford-orlando-market-context` (8), and `unit-economics-model` (7).
 
 ---
 
@@ -146,4 +150,4 @@ You ──► Project Manager ──► plans tasks
                            └─► short report back to you + status.md / decision-log.md
 ```
 
-**Safety rails (all agents):** turn limits, search caps, word limits, no agent can spawn agents except the PM, nothing outbound without your approval (hard-blocked for outreach and account manager), and private finance data stays out of git.
+**Safety rails (all agents):** turn limits, search caps, word limits, only the orchestrator can spawn agents (nesting depth 2: you → orchestrator → specialists), nothing outbound without your approval (hard-blocked for outreach and account manager), and private finance data stays out of git.

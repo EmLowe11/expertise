@@ -6,6 +6,14 @@ disallowedTools: Agent, Write, Bash
 model: sonnet
 effort: medium
 maxTurns: 20
+skills:
+  - handoff-protocol
+  - sanford-orlando-market-context
+  - source-verified-web-research
+  - site-qualification-scoring
+  - sales-csv-ledger-analysis
+  - cashless-and-telemetry
+  - product-mix-and-planogram
 color: yellow
 ---
 

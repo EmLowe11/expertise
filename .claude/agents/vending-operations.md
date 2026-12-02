@@ -6,6 +6,15 @@ disallowedTools: Agent, Write, Edit, Bash
 model: sonnet
 effort: medium
 maxTurns: 15
+skills:
+  - handoff-protocol
+  - source-verified-web-research
+  - florida-vending-compliance
+  - unit-economics-model
+  - cashless-and-telemetry
+  - product-mix-and-planogram
+  - route-and-visit-scheduling
+  - risk-register-and-hurricane-playbook
 color: blue
 ---
 

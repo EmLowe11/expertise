@@ -6,6 +6,17 @@ disallowedTools: Agent, Bash, Edit
 model: sonnet
 effort: high
 maxTurns: 25
+skills:
+  - handoff-protocol
+  - sanford-orlando-market-context
+  - source-verified-web-research
+  - florida-vending-compliance
+  - unit-economics-model
+  - placement-agreement-terms
+  - brand-voice-and-copywriting
+  - owner-approval-gate
+  - document-and-print-design
+  - rfp-compliance-matrix
 color: blue
 ---
 

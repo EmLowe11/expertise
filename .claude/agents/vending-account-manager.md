@@ -5,6 +5,16 @@ tools: Read, Grep, Glob, Write
 disallowedTools: Agent, Bash, Edit, WebSearch, WebFetch
 model: haiku
 maxTurns: 10
+skills:
+  - handoff-protocol
+  - site-qualification-scoring
+  - lead-tracker-schema
+  - unit-economics-model
+  - placement-agreement-terms
+  - brand-voice-and-copywriting
+  - can-spam-and-outreach-compliance
+  - owner-approval-gate
+  - product-mix-and-planogram
 color: green
 hooks:
   PreToolUse:

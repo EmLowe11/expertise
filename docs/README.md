@@ -16,7 +16,7 @@ Research to give the expert agent team shared context. Last updated **December 2
 | 08 | [Biggest Risks](08-risks.md) | A 14-item risk register with mitigations; insurance gaps to close |
 
 ## Team & project
-- [expert-roster.md](expert-roster.md): all 20 advisor agents, one-line job descriptions, and shared skills
+- [expert-roster.md](expert-roster.md): all 21 advisor agents (incl. orchestrator and meta agent), one-line job descriptions, and shared skills
 - [project/status.md](project/status.md) and [project/decision-log.md](project/decision-log.md): maintained by the Project Manager
 
 ## Earlier documents

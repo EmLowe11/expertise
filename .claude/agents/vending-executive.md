@@ -6,6 +6,14 @@ disallowedTools: Agent, Write, Edit, Bash, WebSearch, WebFetch
 model: opus
 effort: high
 maxTurns: 8
+skills:
+  - handoff-protocol
+  - delegation-and-status-tracking
+  - decision-synthesis
+  - sanford-orlando-market-context
+  - unit-economics-model
+  - rfp-compliance-matrix
+  - risk-register-and-hurricane-playbook
 color: purple
 ---
 

@@ -6,6 +6,11 @@ disallowedTools: Agent, Write, Edit, Bash
 model: sonnet
 effort: medium
 maxTurns: 12
+skills:
+  - handoff-protocol
+  - source-verified-web-research
+  - route-and-visit-scheduling
+  - florida-employment-basics
 color: orange
 ---
 

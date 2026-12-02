@@ -5,6 +5,10 @@ tools: WebSearch, WebFetch
 disallowedTools: Agent, Write, Edit, Bash, Read
 model: haiku
 maxTurns: 10
+skills:
+  - handoff-protocol
+  - source-verified-web-research
+  - rfp-compliance-matrix
 color: purple
 ---
 

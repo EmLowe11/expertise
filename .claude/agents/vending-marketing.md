@@ -6,6 +6,14 @@ disallowedTools: Agent, Write, Edit, Bash
 model: sonnet
 effort: medium
 maxTurns: 15
+skills:
+  - handoff-protocol
+  - sanford-orlando-market-context
+  - source-verified-web-research
+  - brand-voice-and-copywriting
+  - can-spam-and-outreach-compliance
+  - document-and-print-design
+  - product-mix-and-planogram
 color: pink
 ---
 

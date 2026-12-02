@@ -6,6 +6,13 @@ disallowedTools: Agent, Write, Bash
 model: sonnet
 effort: high
 maxTurns: 15
+skills:
+  - handoff-protocol
+  - source-verified-web-research
+  - florida-vending-compliance
+  - placement-agreement-terms
+  - risk-register-and-hurricane-playbook
+  - florida-employment-basics
 color: red
 ---
 

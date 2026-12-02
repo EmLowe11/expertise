@@ -1,6 +1,6 @@
 # Vending Business Agent Team
 
-> **Update (Dec 2, 2026):** the team is now **20 agents**, including a **Project Manager** you talk to instead of individual agents. See [expert-roster.md](expert-roster.md) for the full roster and shared skills. The table below covers the original 13.
+> **Update (Dec 2, 2026):** the team is now **21 agents and 23 skills**, led by the **Project Manager & Orchestrator**, plus a **Team Architect** meta agent. See [expert-roster.md](expert-roster.md) and the root `CLAUDE.md`. The table below covers the original 13. Note: nesting depth is now 2, so the orchestrator can call specialists even when it runs as a subagent.
 
 Thirteen specialist Claude Code subagents live in `.claude/agents/`. Each one has its own expertise, a model matched to the job, and hard limits so no agent runs away.
 

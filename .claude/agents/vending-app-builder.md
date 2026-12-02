@@ -6,6 +6,12 @@ disallowedTools: Agent
 model: sonnet
 effort: high
 maxTurns: 40
+skills:
+  - handoff-protocol
+  - site-qualification-scoring
+  - lead-tracker-schema
+  - sales-csv-ledger-analysis
+  - cashless-and-telemetry
 color: green
 ---
 

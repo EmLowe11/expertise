@@ -6,6 +6,11 @@ disallowedTools: Agent, WebSearch, WebFetch
 model: sonnet
 effort: medium
 maxTurns: 25
+skills:
+  - handoff-protocol
+  - brand-voice-and-copywriting
+  - owner-approval-gate
+  - document-and-print-design
 color: pink
 ---
 

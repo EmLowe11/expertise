@@ -6,6 +6,15 @@ disallowedTools: Agent, Write, Edit, Bash
 model: opus
 effort: high
 maxTurns: 20
+skills:
+  - handoff-protocol
+  - source-verified-web-research
+  - florida-vending-compliance
+  - placement-agreement-terms
+  - can-spam-and-outreach-compliance
+  - rfp-compliance-matrix
+  - risk-register-and-hurricane-playbook
+  - florida-employment-basics
 color: red
 ---
 
