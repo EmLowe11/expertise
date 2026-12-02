@@ -46,6 +46,9 @@ Full one-line job descriptions, skills and the skill-to-agent map: **`docs/exper
 | `docs/marketing/`, `docs/outreach/`, `docs/accounts/`, `docs/proposals/` | Agent outputs (drafts) |
 | `finance/` | Private sales and ledger data (**git-ignored**) |
 | `app/` | Lead-tracking app (when built) |
+| `web/` | React web app to chat with the team, deployed on Netlify (`netlify.toml` at root; see `web/README.md`) |
+| `sdk/` | Agent SDK command-line script to ask one agent (`sdk/README.md`) |
+| `exports/` | Standalone skill zips for claude.ai (e.g. Jade) |
 
 ## Guardrails built in
 - Every agent has `maxTurns`, search/fetch caps and a word limit. Specialists can't spawn agents; only the orchestrator can (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=2`, at most 4 concurrent).

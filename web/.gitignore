@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# generated at build time from .claude/agents, .claude/skills and knowledge/
+src/generated/
+netlify/lib/generated/
+.netlify/

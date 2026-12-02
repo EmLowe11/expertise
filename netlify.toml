@@ -1,0 +1,21 @@
+# Netlify reads this file automatically: no build settings are needed in the Netlify UI.
+# The web app lives in web/. Paths below are relative to that base folder.
+[build]
+  base = "web"
+  command = "npm run build"   # reads .claude/agents, .claude/skills and knowledge/ from the repo, then builds the React app
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"   # /api/chat, /api/plan, /api/synthesize (paths set in each function's config)
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Robots-Tag = "noindex"

@@ -1,0 +1,30 @@
+{
+  "name": "royal-replenish-experts",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Chat with the Royal Replenish vending advisory team (agents from .claude/agents)",
+  "scripts": {
+    "generate": "node scripts/build-agents.mjs",
+    "build": "node scripts/build-agents.mjs && vite build",
+    "dev": "node scripts/build-agents.mjs && vite",
+    "test": "node scripts/test-functions.mjs",
+    "check": "node scripts/check-bundle.mjs && node scripts/test-functions.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "esbuild": "^0.28.2",
+    "vite": "^8.4.0",
+    "yaml": "^2.9.1"
+  }
+}
