@@ -1,0 +1,18 @@
+{
+  "name": "royal-replenish-agents",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Run Royal Replenish vending agents (e.g. Jade) from .claude/agents with the Claude Agent SDK",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "jade": "node ask-jade.mjs",
+    "check": "node ask-jade.mjs --check"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.334",
+    "yaml": "^2.9.1"
+  }
+}
