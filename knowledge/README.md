@@ -28,3 +28,4 @@ One folder per agent: `knowledge/<agent-name>/`. **Each agent reads its whole fo
 
 **Rules for every folder:** no passwords, keys, bank or card numbers or SSNs (this is committed to GitHub). Private ledgers go in `finance/` (git-ignored). Name files `YYYY-MM-DD-topic.md` and list them in the folder README's **Contents**.
 Research every agent shares stays in `docs/`.
+Updated application configuration
