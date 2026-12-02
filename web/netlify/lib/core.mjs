@@ -28,11 +28,15 @@ export function readApiKey() {
   return { key, raw, issues };
 }
 
-/** Safe description of the key (never the key itself). */
+/** Safe description of the key (never the key itself). Real Anthropic keys show
+ *  their public prefix and last 4 characters; anything else shows only its length. */
 export function keyFingerprint(key) {
   if (!key) return "none";
+  if (!looksLikeAnthropicKey(key)) return `a ${key.length}-character value that is NOT an Anthropic API key (those start with "sk-ant-" and are about 100 characters)`;
   return `${key.slice(0, 10)}…${key.slice(-4)} (${key.length} characters)`;
 }
+
+export const looksLikeAnthropicKey = (key) => /^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key);
 
 // ---------- request helpers ----------
 export function json(status, body) {
@@ -42,7 +46,9 @@ export function json(status, body) {
 /** Returns a Response to send back if the request isn't allowed, otherwise null. */
 export function guard(req) {
   if (req.method !== "POST") return json(405, { error: "Use POST." });
-  if (!readApiKey().key) return json(503, { error: "Server is missing ANTHROPIC_API_KEY. Add it in Netlify → Site configuration → Environment variables, then redeploy." });
+  const k = readApiKey().key;
+  if (k && !looksLikeAnthropicKey(k)) return json(503, { error: `ANTHROPIC_API_KEY in Netlify is ${keyFingerprint(k)}. It may be a password or passcode pasted into the wrong variable. Create a key at platform.claude.com → Settings → API keys, paste it into ANTHROPIC_API_KEY, then redeploy.` });
+  if (!k) return json(503, { error: "Server is missing ANTHROPIC_API_KEY. Add it in Netlify → Site configuration → Environment variables, then redeploy." });
   const expected = env("APP_PASSCODE");
   if (!expected) return json(503, { error: "Server is missing APP_PASSCODE. Add it in Netlify → Site configuration → Environment variables (it protects your API key from strangers), then redeploy." });
   const given = req.headers.get("x-app-passcode") ?? "";

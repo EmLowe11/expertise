@@ -4,7 +4,7 @@
 // (listing models) to see whether Anthropic accepts the key.
 import Anthropic from "@anthropic-ai/sdk";
 import crypto from "node:crypto";
-import { json, readApiKey, keyFingerprint, client } from "../lib/core.mjs";
+import { json, readApiKey, keyFingerprint, looksLikeAnthropicKey, client } from "../lib/core.mjs";
 
 const env = (k) => globalThis.Netlify?.env?.get?.(k) ?? process.env[k];
 
@@ -24,17 +24,21 @@ export default async (req, context) => {
     checks.push({ ok: false, label: "ANTHROPIC_API_KEY", detail: "Not set for this deploy. Add it (scope: Functions), then redeploy." });
     return json(200, { ok: false, deploy, checks });
   }
-  const shapeOk = key.startsWith("sk-ant-") && !/\s/.test(key);
+  const shapeOk = looksLikeAnthropicKey(key);
   checks.push({
     ok: shapeOk,
     label: "ANTHROPIC_API_KEY format",
     detail: `In use: ${keyFingerprint(key)}.` +
       (issues.length ? ` Note: the saved value ${issues.join("; ")}.` : "") +
       (key.startsWith("sk-ant-admin") ? " This is an Admin key. Use a regular API key (sk-ant-api…) instead." : "") +
-      (!key.startsWith("sk-ant-") ? ' Anthropic API keys start with "sk-ant-". This value doesn\'t look like one.' : "") +
+      (!shapeOk ? " It may be a password or passcode pasted into the wrong variable. Create a key in the Claude Console and paste it here." : "") +
       " Compare the last 4 characters with the key in the Claude Console (Settings → API keys).",
   });
 
+  if (!shapeOk) {
+    checks.push({ ok: false, label: "Anthropic accepts the key", detail: "Skipped: the value isn't an Anthropic API key, so it wasn't sent to Anthropic." });
+    return json(200, { ok: false, deploy, checks });
+  }
   // Free live check: listing models uses no tokens.
   try {
     const page = await client().models.list({ limit: 1 });

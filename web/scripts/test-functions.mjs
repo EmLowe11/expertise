@@ -40,7 +40,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${server.address().port}`;
-process.env.ANTHROPIC_API_KEY = "sk-ant-test-not-real";
+process.env.ANTHROPIC_API_KEY = "sk-ant-api03-TESTKEY0000000000000000000000-notreal";
 process.env.APP_PASSCODE = "letmein";
 
 const { default: chat } = await import("../netlify/functions/chat.mjs");
@@ -80,7 +80,7 @@ ok(sent.body.system[0].cache_control?.type === "ephemeral", "system prompt cache
 const first = sent.body.messages[0].content;
 ok(Array.isArray(first) && first.some((b) => b.type === "document") && first.some((b) => b.type === "image") && first.at(-1).text === "What should we update?", "PDF card + brochure image attached before first question");
 ok(sent.body.messages.length === 3 && sent.body.messages[2].content === "And the card?", "multi-turn history passed through");
-ok(sent.headers["x-api-key"] === "sk-ant-test-not-real" || sent.headers["authorization"] === "Bearer sk-ant-test-not-real", "API key added server-side from the ANTHROPIC_API_KEY env var");
+ok(sent.headers["x-api-key"] === "sk-ant-api03-TESTKEY0000000000000000000000-notreal" || sent.headers["authorization"] === "Bearer sk-ant-api03-TESTKEY0000000000000000000000-notreal", "API key added server-side from the ANTHROPIC_API_KEY env var");
 
 // --- Benny (Haiku, no fallback) ---
 captured.length = 0;
@@ -115,16 +115,23 @@ await ndjson(await chat(req("/api/chat", { agentId: "vending-bid-watcher", messa
 ok(String(captured[0].headers["authorization"]) === `Bearer ${good}`, "key pasted with quotes/newline is cleaned before use");
 let h = await (await health(req("/api/health", {}))).json();
 ok(h.ok === true && h.checks.some((c) => c.label.includes("format") && c.detail.includes("wrapped in quotes")), "health: passes and warns about the quotes");
-process.env.ANTHROPIC_API_KEY = "sk-ant-api03-bad-key-0000WXYZ";
+process.env.ANTHROPIC_API_KEY = "sk-ant-api03-bad-key-0000000000000000000000WXYZ";
 events = await ndjson(await chat(req("/api/chat", { agentId: "vending-bid-watcher", messages: [{ role: "user", content: "hi" }] })));
 const err = events.find((e) => e.type === "error")?.message ?? "";
-ok(err.includes("rejected") && err.includes("…WXYZ") && err.includes("redeploy") && err.includes("invalid x-api-key") && !err.includes("bad-key-0000"), "rejected key → message shows last 4 chars, Anthropic's reason and the redeploy hint (never the full key)");
+ok(err.includes("rejected") && err.includes("…WXYZ") && err.includes("redeploy") && err.includes("invalid x-api-key") && !err.includes("bad-key-00000000"), "rejected key → message shows last 4 chars, Anthropic's reason and the redeploy hint (never the full key)");
 h = await (await health(req("/api/health", {}))).json();
 ok(h.ok === false && h.checks.find((c) => c.label === "Anthropic accepts the key")?.ok === false, "health: live check reports the rejected key");
 ok((await health(req("/api/health", {}, "wrong"))).status === 401, "health: wrong passcode → 401");
 delete process.env.ANTHROPIC_API_KEY;
 h = await (await health(req("/api/health", {}))).json();
 ok(h.checks.some((c) => c.label === "ANTHROPIC_API_KEY" && !c.ok), "health: missing key reported");
+process.env.ANTHROPIC_API_KEY = "Passw0rd!xyz"; // a passcode pasted into the key variable
+captured.length = 0;
+res = await chat(req("/api/chat", { agentId: "vending-bid-watcher", messages: [{ role: "user", content: "hi" }] }));
+const notKey = (await res.json()).error ?? "";
+ok(res.status === 503 && notKey.includes("NOT an Anthropic API key") && !notKey.includes("Passw") && !notKey.includes("!xyz") && captured.length === 0, "non-key value → clear 503, value not shown, nothing sent to Anthropic");
+h = await (await health(req("/api/health", {}))).json();
+ok(!JSON.stringify(h).includes("Passw") && !JSON.stringify(h).includes("!xyz") && h.ok === false, "health: non-key value reported without revealing it");
 process.env.ANTHROPIC_API_KEY = good;
 
 server.close();

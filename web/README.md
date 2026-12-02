@@ -102,6 +102,7 @@ netlify dev
 
 ### "The Anthropic API key was rejected"
 Anthropic received a key and refused it. Fix it in this order:
+0. **Is it really an API key?** Anthropic keys start with `sk-ant-api` and are about 100 characters long. A short value is usually a password or your passcode pasted into the wrong variable. `APP_PASSCODE` is your passcode; `ANTHROPIC_API_KEY` must be a key from the Claude Console.
 1. **Redeploy after every variable change.** Netlify only applies environment-variable changes to new deploys; the live site keeps the old value. Go to **Deploys → Trigger deploy → Deploy project**, wait for **Published**, reload the app, and run **Check connection** again. The deploy ID should be different.
 2. **Compare the last 4 characters** shown by Check connection with your key in the Claude Console (**Settings → API keys**). If they don't match, Netlify is still using an old or wrong key.
 3. **Paste a fresh key.** Create a new key in the Console, then in Netlify go to **Project configuration → Environment variables → ANTHROPIC_API_KEY → Edit**. Paste only the key (starts with `sk-ant-api`, no quotes or spaces), tick **Contains secret values**, keep scope **Functions** (or All scopes), and make sure the value applies to **Production** (if you used "Different value for each deploy context", fill in Production). Save, then **redeploy** (step 1).
