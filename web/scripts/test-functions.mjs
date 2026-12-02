@@ -13,6 +13,10 @@ const server = http.createServer((req, res) => {
     const parsed = JSON.parse(body || "{}");
     captured.push({ url: req.url, headers: req.headers, body: parsed });
     const auth = String(req.headers["authorization"] ?? req.headers["x-api-key"] ?? "");
+    if (auth.includes("broke-key")) {
+      res.writeHead(400, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits." } }));
+    }
     if (auth.includes("bad-key")) {
       res.writeHead(401, { "content-type": "application/json" });
       return res.end(JSON.stringify({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }));
@@ -125,6 +129,9 @@ ok((await health(req("/api/health", {}, "wrong"))).status === 401, "health: wron
 delete process.env.ANTHROPIC_API_KEY;
 h = await (await health(req("/api/health", {}))).json();
 ok(h.checks.some((c) => c.label === "ANTHROPIC_API_KEY" && !c.ok), "health: missing key reported");
+process.env.ANTHROPIC_API_KEY = "sk-ant-api03-broke-key-00000000000000000000ABCD";
+events = await ndjson(await chat(req("/api/chat", { agentId: "vending-bid-watcher", messages: [{ role: "user", content: "hi" }] })));
+ok((events.find((e) => e.type === "error")?.message ?? "").includes("no API credit available"), "low credit balance → plain-English billing message");
 process.env.ANTHROPIC_API_KEY = "Passw0rd!xyz"; // a passcode pasted into the key variable
 captured.length = 0;
 res = await chat(req("/api/chat", { agentId: "vending-bid-watcher", messages: [{ role: "user", content: "hi" }] }));

@@ -184,7 +184,11 @@ export function errorMessage(e) {
   }
   if (e instanceof Anthropic.PermissionDeniedError) return `The API key isn't allowed to do this (403): ${e.message}. Check the key's workspace permissions in the Claude Console.`;
   if (e instanceof Anthropic.RateLimitError) return "Rate limited by the Anthropic API. Wait a minute and try again.";
-  if (e instanceof Anthropic.BadRequestError) return `The API rejected the request: ${e.message}`;
+  if (e instanceof Anthropic.BadRequestError) {
+    const m = e.error?.error?.message ?? e.message ?? "";
+    if (/credit balance is too low/i.test(m)) return "Your Anthropic account has no API credit available. In platform.claude.com → Settings → Billing, check that the credit purchase went through and that it's in the same organization as the API key used in Netlify. New credits can take a few minutes to activate. No redeploy is needed; just send a new message.";
+    return `The API rejected the request: ${m}`;
+  }
   if (e instanceof Anthropic.APIError) return `Anthropic API error ${e.status ?? ""}: ${e.message}`;
   return `Server error: ${e?.message ?? e}`;
 }
