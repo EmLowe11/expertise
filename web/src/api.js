@@ -60,3 +60,9 @@ export async function planTeam(question, context, signal) {
   const res = await post("/api/plan", { question, context }, signal);
   return res.json();
 }
+
+/** Run the server-side setup check (no tokens used). */
+export async function checkHealth() {
+  const res = await post("/api/health", {});
+  return res.json();
+}

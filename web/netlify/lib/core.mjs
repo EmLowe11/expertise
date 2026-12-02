@@ -13,6 +13,27 @@ const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);
 
 const env = (k) => globalThis.Netlify?.env?.get?.(k) ?? process.env[k];
 
+/** Read ANTHROPIC_API_KEY, tolerating common paste mistakes: surrounding spaces or
+ *  line breaks, wrapping quotes, or a leading "Bearer ". */
+export function readApiKey() {
+  const raw = env("ANTHROPIC_API_KEY");
+  if (raw == null) return { key: "", raw: null, issues: [] };
+  const issues = [];
+  let key = String(raw);
+  if (key !== key.trim()) issues.push("had spaces or line breaks at the start/end (ignored)");
+  key = key.trim();
+  if (/^["'].*["']$/.test(key)) { issues.push("was wrapped in quotes (ignored)"); key = key.slice(1, -1).trim(); }
+  if (/^bearer\s+/i.test(key)) { issues.push('started with "Bearer " (ignored)'); key = key.replace(/^bearer\s+/i, ""); }
+  if (/\s/.test(key)) issues.push("contains spaces or line breaks in the middle: re-copy the key");
+  return { key, raw, issues };
+}
+
+/** Safe description of the key (never the key itself). */
+export function keyFingerprint(key) {
+  if (!key) return "none";
+  return `${key.slice(0, 10)}…${key.slice(-4)} (${key.length} characters)`;
+}
+
 // ---------- request helpers ----------
 export function json(status, body) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -21,7 +42,7 @@ export function json(status, body) {
 /** Returns a Response to send back if the request isn't allowed, otherwise null. */
 export function guard(req) {
   if (req.method !== "POST") return json(405, { error: "Use POST." });
-  if (!env("ANTHROPIC_API_KEY")) return json(503, { error: "Server is missing ANTHROPIC_API_KEY. Add it in Netlify → Site configuration → Environment variables, then redeploy." });
+  if (!readApiKey().key) return json(503, { error: "Server is missing ANTHROPIC_API_KEY. Add it in Netlify → Site configuration → Environment variables, then redeploy." });
   const expected = env("APP_PASSCODE");
   if (!expected) return json(503, { error: "Server is missing APP_PASSCODE. Add it in Netlify → Site configuration → Environment variables (it protects your API key from strangers), then redeploy." });
   const given = req.headers.get("x-app-passcode") ?? "";
@@ -85,8 +106,8 @@ export function withAttachments(agent, messages) {
   return [{ role: "user", content: [...blocks, { type: "text", text: first.content }] }, ...rest];
 }
 
-function client() {
-  return new Anthropic({ apiKey: env("ANTHROPIC_API_KEY"), maxRetries: 1 });
+export function client() {
+  return new Anthropic({ apiKey: readApiKey().key, maxRetries: 1 });
 }
 
 function baseParams({ modelId, system, messages, maxTokens, effort }) {
@@ -151,7 +172,11 @@ export function ndjsonStream(run) {
 
 export function errorMessage(e) {
   if (e instanceof HttpError) return e.message;
-  if (e instanceof Anthropic.AuthenticationError) return "The Anthropic API key was rejected. Check ANTHROPIC_API_KEY in Netlify.";
+  if (e instanceof Anthropic.AuthenticationError) {
+    const detail = e.error?.error?.message ? ` Anthropic said: "${e.error.error.message}".` : "";
+    return `The Anthropic API key was rejected (key in use: ${keyFingerprint(readApiKey().key)}).${detail} If you already fixed the key in Netlify, you must redeploy (Deploys → Trigger deploy) before the change takes effect. Click "Check connection" below for details.`;
+  }
+  if (e instanceof Anthropic.PermissionDeniedError) return `The API key isn't allowed to do this (403): ${e.message}. Check the key's workspace permissions in the Claude Console.`;
   if (e instanceof Anthropic.RateLimitError) return "Rate limited by the Anthropic API. Wait a minute and try again.";
   if (e instanceof Anthropic.BadRequestError) return `The API rejected the request: ${e.message}`;
   if (e instanceof Anthropic.APIError) return `Anthropic API error ${e.status ?? ""}: ${e.message}`;

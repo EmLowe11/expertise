@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import roster from "./generated/agents.json";
-import { ApiError, getPasscode, planTeam, setPasscode, streamPost } from "./api.js";
+import { ApiError, checkHealth, getPasscode, planTeam, setPasscode, streamPost } from "./api.js";
 
 const TEAM = "team";
 const STORE = "rr-chats-v1";
@@ -187,6 +187,34 @@ function PasscodeDialog({ onSave, reason }) {
   );
 }
 
+// ---------- Connection check ----------
+function HealthDialog({ onClose }) {
+  const [state, setState] = useState({ loading: true });
+  useEffect(() => {
+    checkHealth().then((r) => setState({ result: r }), (e) => setState({ error: e.message }));
+  }, []);
+  const r = state.result;
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal health" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Connection check">
+        <h2>Connection check</h2>
+        {state.loading && <p className="muted">Checking your Netlify setup and API key…</p>}
+        {state.error && <p className="error-text">{state.error}</p>}
+        {r && (
+          <>
+            <p className={r.ok ? "ok-text" : "error-text"}><b>{r.ok ? "Everything looks good." : "Something needs fixing:"}</b></p>
+            <ul className="checks">
+              {r.checks.map((c) => <li key={c.label}><span className={c.ok ? "ok-text" : "error-text"}>{c.ok ? "✓" : "✗"}</span> <b>{c.label}:</b> {c.detail}</li>)}
+            </ul>
+            <p className="muted small">Live deploy: {r.deploy?.id || "unknown"}{r.deploy?.context ? ` (${r.deploy.context})` : ""}. After changing a variable in Netlify, trigger a new deploy, then run this check again: the deploy ID should change.</p>
+          </>
+        )}
+        <button className="primary" onClick={onClose}>Close</button>
+      </div>
+    </div>
+  );
+}
+
 // ---------- App ----------
 export default function App() {
   const [selected, setSelected] = useState(TEAM);
@@ -196,6 +224,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [needPass, setNeedPass] = useState(() => !getPasscode());
   const [passReason, setPassReason] = useState("");
+  const [showHealth, setShowHealth] = useState(false);
   const endRef = useRef(null);
   const abortRef = useRef(null);
 
@@ -307,9 +336,11 @@ export default function App() {
         </form>
         <footer className="foot muted small">
           Answers are AI-generated advice, not legal, tax or financial advice. Nothing is sent, booked or bought from this app.{" "}
+          <button className="link" onClick={() => setShowHealth(true)}>Check connection</button>{" · "}
           <button className="link" onClick={() => { setPasscode(""); setPassReason(""); setNeedPass(true); }}>Change passcode</button>
         </footer>
       </main>
+      {showHealth && !needPass && <HealthDialog onClose={() => setShowHealth(false)} />}
       {needPass && <PasscodeDialog reason={passReason} onSave={(v) => { setPasscode(v); setNeedPass(false); setPassReason(""); }} />}
     </div>
   );

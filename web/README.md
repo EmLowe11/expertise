@@ -5,7 +5,7 @@ A private web app for talking to your vending advisory team:
 - **Chat window** for talking to one expert. Their skills and knowledge folder are loaded automatically, including Jade's business card PDF and brochure image.
 - **Ask the whole team**: **Morgan** (the orchestrator) picks up to 4 experts, runs them in parallel, and combines their reports into one answer. You can expand each expert's card to read their report.
 
-Your Claude API key stays on Netlify. The browser only talks to three Netlify Functions (`/api/chat`, `/api/plan`, `/api/synthesize`). The functions add the key from the `ANTHROPIC_API_KEY` environment variable. A passcode (`APP_PASSCODE`) keeps strangers from using your key.
+Your Claude API key stays on Netlify. The browser only talks to Netlify Functions (`/api/chat`, `/api/plan`, `/api/synthesize`, and `/api/health` for the connection check). The functions add the key from the `ANTHROPIC_API_KEY` environment variable. A passcode (`APP_PASSCODE`) keeps strangers from using your key.
 
 ---
 
@@ -97,11 +97,24 @@ netlify dev
 ```
 
 ## Troubleshooting
-| Symptom | Fix |
+
+**Start with "Check connection"** (bottom of the app). It shows which deploy is live, whether each variable is set, a safe fingerprint of the key in use (first 10 and last 4 characters, never the full key), and a free live test of the key against Anthropic.
+
+### "The Anthropic API key was rejected"
+Anthropic received a key and refused it. Fix it in this order:
+1. **Redeploy after every variable change.** Netlify only applies environment-variable changes to new deploys; the live site keeps the old value. Go to **Deploys → Trigger deploy → Deploy project**, wait for **Published**, reload the app, and run **Check connection** again. The deploy ID should be different.
+2. **Compare the last 4 characters** shown by Check connection with your key in the Claude Console (**Settings → API keys**). If they don't match, Netlify is still using an old or wrong key.
+3. **Paste a fresh key.** Create a new key in the Console, then in Netlify go to **Project configuration → Environment variables → ANTHROPIC_API_KEY → Edit**. Paste only the key (starts with `sk-ant-api`, no quotes or spaces), tick **Contains secret values**, keep scope **Functions** (or All scopes), and make sure the value applies to **Production** (if you used "Different value for each deploy context", fill in Production). Save, then **redeploy** (step 1).
+4. **Check the key is active.** In the Console, a deleted key, a key in a disabled workspace, or an organization without API access will all be rejected. Admin keys (`sk-ant-admin…`) don't work for chatting.
+5. Still failing? Make sure the variable is set on **this site** (not only at the team level, or on another site), and that you're opening the production URL rather than an old deploy preview link.
+
+The app already ignores spaces, line breaks and quotes around the key, and Check connection tells you if it found any.
+
+| Other symptom | Fix |
 |---|---|
 | "Server is missing ANTHROPIC_API_KEY / APP_PASSCODE" | Add the variable in Netlify, then **Trigger deploy**. |
 | "Wrong passcode" | Click **Change passcode** at the bottom and re-enter it. |
-| "The Anthropic API key was rejected" | Check the key in Netlify. No spaces or quotes. |
+| "Your credit balance is too low" | Add credits or a payment method in the Claude Console (Billing). |
 | Reply cut off / "server may have timed out" | Set `MAX_EFFORT=low`, ask a narrower question, or raise the function timeout on your plan. |
 | "API not found" locally | `npm run dev` serves only the front end. Use `netlify dev` for the functions. |
 | Build fails at "skill … not found" | An agent lists a skill that doesn't exist in `.claude/skills/`. Run the team validator: `python3 .claude/skills/agent-and-skill-authoring/scripts/validate_team.py`. |

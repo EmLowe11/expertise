@@ -12,6 +12,15 @@ const server = http.createServer((req, res) => {
   req.on("end", () => {
     const parsed = JSON.parse(body || "{}");
     captured.push({ url: req.url, headers: req.headers, body: parsed });
+    const auth = String(req.headers["authorization"] ?? req.headers["x-api-key"] ?? "");
+    if (auth.includes("bad-key")) {
+      res.writeHead(401, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }));
+    }
+    if (req.method === "GET" && req.url.startsWith("/v1/models")) {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ data: [{ type: "model", id: "claude-sonnet-5-5", display_name: "Claude Sonnet 5.5", created_at: "2026-01-01T00:00:00Z" }], has_more: false, first_id: "claude-sonnet-5-5", last_id: "claude-sonnet-5-5" }));
+    }
     if (parsed.stream) {
       res.writeHead(200, { "content-type": "text/event-stream" });
       const ev = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
@@ -37,6 +46,7 @@ process.env.APP_PASSCODE = "letmein";
 const { default: chat } = await import("../netlify/functions/chat.mjs");
 const { default: plan } = await import("../netlify/functions/plan.mjs");
 const { default: synth } = await import("../netlify/functions/synthesize.mjs");
+const { default: health } = await import("../netlify/functions/health.mjs");
 
 let failures = 0;
 const ok = (cond, label) => { console.log(`${cond ? "PASS" : "FAIL"}  ${label}`); if (!cond) failures++; };
@@ -96,6 +106,26 @@ captured.length = 0;
 events = await ndjson(await synth(req("/api/synthesize", { question: "Should I?", reports: [{ id: "vending-financial-advisor", text: "Priya says yes at 5%." }] })));
 ok(events.at(-1).type === "done" && captured[0].body.messages[0].content.includes("Report from Priya"), "synthesize streams a combined answer from the reports");
 ok((await synth(req("/api/synthesize", { question: "q", reports: [] }))).status === 400, "synthesize with no reports → 400");
+
+// --- API key problems & connection check ---
+const good = process.env.ANTHROPIC_API_KEY;
+process.env.ANTHROPIC_API_KEY = `  "${good}"\n`; // pasted with quotes and a trailing newline
+captured.length = 0;
+await ndjson(await chat(req("/api/chat", { agentId: "vending-bid-watcher", messages: [{ role: "user", content: "hi" }] })));
+ok(String(captured[0].headers["authorization"]) === `Bearer ${good}`, "key pasted with quotes/newline is cleaned before use");
+let h = await (await health(req("/api/health", {}))).json();
+ok(h.ok === true && h.checks.some((c) => c.label.includes("format") && c.detail.includes("wrapped in quotes")), "health: passes and warns about the quotes");
+process.env.ANTHROPIC_API_KEY = "sk-ant-api03-bad-key-0000WXYZ";
+events = await ndjson(await chat(req("/api/chat", { agentId: "vending-bid-watcher", messages: [{ role: "user", content: "hi" }] })));
+const err = events.find((e) => e.type === "error")?.message ?? "";
+ok(err.includes("rejected") && err.includes("…WXYZ") && err.includes("redeploy") && err.includes("invalid x-api-key") && !err.includes("bad-key-0000"), "rejected key → message shows last 4 chars, Anthropic's reason and the redeploy hint (never the full key)");
+h = await (await health(req("/api/health", {}))).json();
+ok(h.ok === false && h.checks.find((c) => c.label === "Anthropic accepts the key")?.ok === false, "health: live check reports the rejected key");
+ok((await health(req("/api/health", {}, "wrong"))).status === 401, "health: wrong passcode → 401");
+delete process.env.ANTHROPIC_API_KEY;
+h = await (await health(req("/api/health", {}))).json();
+ok(h.checks.some((c) => c.label === "ANTHROPIC_API_KEY" && !c.ok), "health: missing key reported");
+process.env.ANTHROPIC_API_KEY = good;
 
 server.close();
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll function checks passed (fake API; no key used, no cost).");
