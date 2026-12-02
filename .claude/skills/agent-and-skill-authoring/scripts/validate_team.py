@@ -62,7 +62,7 @@ for d in sorted(glob.glob(os.path.join(SKILLS, "*", ""))):
     skills[name] = fm
 
 # Agents
-agents, used_skills, desc_chars = {}, set(), 0
+agents, used_skills, desc_chars, personas = {}, set(), 0, {}
 for p in sorted(glob.glob(os.path.join(AGENTS, "**", "*.md"), recursive=True)):
     fn = os.path.relpath(p, ROOT)
     fm, body = frontmatter(p)
@@ -95,6 +95,21 @@ for p in sorted(glob.glob(os.path.join(AGENTS, "**", "*.md"), recursive=True)):
         elif str(skills[s].get("disable-model-invocation", "")).lower() in ("true", "yes", "on", "1"):
             err(f"{n}: skill '{s}' has disable-model-invocation and cannot be preloaded")
         used_skills.add(s)
+    if not os.path.exists(os.path.join(ROOT, "knowledge", n, "README.md")):
+        err(f"{n}: missing knowledge/{n}/README.md")
+    if f"knowledge/{n}/" not in body or "Step 0" not in body:
+        err(f"{n}: prompt lacks 'Step 0' instruction to read knowledge/{n}/")
+    if not re.search(r"^## Persona", body, re.M):
+        err(f"{n}: no '## Persona' section (name, voice, working style)")
+    else:
+        pm = re.search(r"You are \*\*(\w+)\*\*", body)
+        if pm:
+            if pm.group(1) in personas: err(f"{n}: persona name {pm.group(1)} also used by {personas[pm.group(1)]}")
+            personas[pm.group(1)] = n
+    if tools and not ({"Read", "Glob"} <= set(tools)):
+        err(f"{n}: needs Read and Glob to read its knowledge folder")
+    if {"Read", "Glob"} & set(denied):
+        err(f"{n}: Read/Glob disallowed; cannot read knowledge folder")
     agents[n] = fm
 
 for s in skills:
@@ -108,6 +123,17 @@ if os.path.exists(ROSTER):
     for a in sorted(set(agents) - roster): warn(f"agent {a} not listed in docs/expert-roster.md")
 else:
     warn("docs/expert-roster.md not found")
+BRAINS = os.path.join(ROOT, "docs", "agent-brains.md")
+if os.path.exists(BRAINS):
+    btxt = open(BRAINS, encoding="utf-8").read()
+    for a in agents:
+        if f"`{a}`" not in btxt: err(f"{a}: no row in docs/agent-brains.md")
+    for a, fm in agents.items():
+        row = next((l for l in btxt.splitlines() if f"`{a}`" in l and l.startswith("|")), "")
+        if row and fm.get("model") and fm["model"].lower() not in row.lower():
+            err(f"{a}: model '{fm['model']}' doesn't match docs/agent-brains.md row")
+else:
+    err("docs/agent-brains.md missing")
 
 print(f"Agents: {len(agents)} | Skills: {len(skills)} | Description budget: ~{desc_chars//4} tokens")
 for w in warns: print("WARN ", w)

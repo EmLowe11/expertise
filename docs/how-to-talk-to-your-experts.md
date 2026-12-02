@@ -66,6 +66,12 @@ Ask vending-financial-advisor: if a machine sells $650 a month and costs me $2,8
 Have vending-brand-designer make a logo and a one-page flyer for a business called [Sunrail Snacks]. Use placeholders for my phone and email.
 ```
 
+### Option 1b: Use the expert's first name
+```
+Ask Priya: what's the most commission I can offer at a site doing $700 a month?
+```
+Names are listed in [agent-brains.md](agent-brains.md). Morgan (the orchestrator) routes it.
+
 ### Option 2: @-mention the agent
 In Claude Code, type `@` and choose the agent from the list, then your question:
 ```

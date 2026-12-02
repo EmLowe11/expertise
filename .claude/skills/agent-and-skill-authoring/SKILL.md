@@ -28,9 +28,9 @@ color: blue                     # red|blue|green|yellow|purple|orange|pink|cyan
 ### Model guide
 | Use | Model |
 |---|---|
-| High-stakes judgment (legal, money, final decisions, designing the team) | `opus`, effort high |
-| Skilled specialist work (research, writing, analysis, code, design, orchestration) | `sonnet`, effort medium or high |
-| Simple, repeatable scanning or drafting | `haiku` |
+| Deep strategy, legal and finance judgment | `opus`, effort high |
+| Most specialist work (research, writing, analysis, code, design, orchestration, team building) | `sonnet`, effort medium or high |
+| Fast, simple, repeatable lookups and short drafts | `haiku` |
 
 ### Mandatory guardrails
 - `maxTurns` set; search/fetch caps and a word limit stated in the prompt.
@@ -38,6 +38,9 @@ color: blue                     # red|blue|green|yellow|purple|orange|pink|cyan
 - Write/Edit only if the job needs files; name the allowed folder in the prompt.
 - Anything that sends, books or submits: add the `owner-approval-gate` skill, plus a PreToolUse hook blocking `mcp__.*(send|reply|forward|create_event|delete…)`.
 - Always preload `handoff-protocol`.
+- **Knowledge folder:** create `knowledge/<agent-name>/README.md` (what belongs / what doesn't / how to add / Contents), add it to `knowledge/README.md`, and start the prompt with the standard **Step 0: Read your knowledge folder** section. The agent needs `Read` and `Glob`.
+- **Persona:** add a `## Persona` section with a unique first name, a voice and a working style (tone only, never overrides limits). Add a row to `docs/agent-brains.md`.
+- **Brain rule:** opus for deep strategy, legal and finance judgment · sonnet for most specialist work · haiku for fast, simple lookups. Explain the choice in `docs/agent-brains.md`.
 - Project hooks run only after the workspace trust dialog is accepted.
 
 ## Skill file: `.claude/skills/<skill-name>/SKILL.md`
@@ -57,7 +60,7 @@ user-invocable: false           # for internal protocols only
 1. Read `docs/expert-roster.md` and the agents and skills involved.
 2. Check for overlap. Improve an existing agent or skill before adding a new one. The team target is 10–50 agents.
 3. Write or edit the files.
-4. Update `docs/expert-roster.md`: roster table, skills table and per-agent skill map. Update `CLAUDE.md` if usage changes.
+4. Update `docs/expert-roster.md`, `docs/agent-brains.md`, `knowledge/README.md`, and roster table, skills table and per-agent skill map. Update `CLAUDE.md` if usage changes.
 5. Run the validator and fix every ERROR:
    ```bash
    python3 ${CLAUDE_SKILL_DIR}/scripts/validate_team.py

@@ -14,7 +14,7 @@ _The consultant's bench for launching a vending business in Orlando / Sanford, F
 | Agent | Status | Model | One-line job description |
 |---|---|---|---|
 | `vending-project-manager` | **ORCHESTRATOR** | Sonnet (high) | Your single point of contact: takes any question, picks the experts, has them work together, and returns one combined answer. Also tracks status and decisions. |
-| `vending-team-architect` | **META** | Opus (high) | Creates new agents and skills and improves existing ones to the official Claude Code format, then validates the whole team. |
+| `vending-team-architect` | **META** | Sonnet (high) | Creates new agents and skills and improves existing ones to the official Claude Code format, then validates the whole team. |
 | `vending-executive` | existing | Opus (high) | Acting CEO: weighs specialist reports, resolves conflicts, and makes the GO / NO-GO / GO-IF call with a 30-day plan. |
 
 ### Business strategy & market
@@ -72,10 +72,12 @@ _The consultant's bench for launching a vending business in Orlando / Sanford, F
 | HR & Staffing | `06-staffing.md` defines hiring phases, the $15 minimum wage and workers' comp rules, but nobody owned them. |
 
 ### Model mix
+Full rationale, first names, voices and working styles: [agent-brains.md](agent-brains.md). Each agent's private documents: [`knowledge/`](../knowledge/README.md).
+
 | Model | Count | Used for |
 |---|---|---|
-| **Opus** | 4 | High-stakes judgment: Executive, Legal, Financial Advisor, Team Architect |
-| **Sonnet** | 15 | Skilled specialist work: research, writing, analysis, coordination, code, design |
+| **Opus** | 3 | Deep strategy, legal and finance judgment: Executive, Legal, Financial Advisor |
+| **Sonnet** | 16 | Skilled specialist work: research, writing, analysis, coordination, code, design |
 | **Haiku** | 2 | Simple, repeatable tasks: Bid Watcher, Account Manager |
 
 ---

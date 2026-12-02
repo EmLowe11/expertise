@@ -16,6 +16,8 @@ Research to give the expert agent team shared context. Last updated **December 2
 | 08 | [Biggest Risks](08-risks.md) | A 14-item risk register with mitigations; insurance gaps to close |
 
 ## Team & project
+- [agent-brains.md](agent-brains.md): each agent's model (brain), first name, voice and working style
+- [../knowledge/](../knowledge/README.md): one knowledge folder per agent, read before every answer
 - [how-to-talk-to-your-experts.md](how-to-talk-to-your-experts.md): example prompts for team questions, one expert, or the whole team
 - [expert-roster.md](expert-roster.md): all 21 advisor agents (incl. orchestrator and meta agent), one-line job descriptions, and shared skills
 - [project/status.md](project/status.md) and [project/decision-log.md](project/decision-log.md): maintained by the Project Manager

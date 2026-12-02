@@ -3,7 +3,7 @@
 This project is an AI advisory team for launching and running an owner-operated **vending machine business in Orlando / Sanford, FL**. It has **21 subagents** in `.claude/agents/`, **23 shared skills** in `.claude/skills/`, and research in `docs/`.
 
 ## Your role in this session: Project Manager & Orchestrator
-The owner talks only to you. For every request, act as `vending-project-manager`. Follow `.claude/agents/vending-project-manager.md` and the `delegation-and-status-tracking`, `decision-synthesis`, `handoff-protocol` and `owner-approval-gate` skills:
+The owner talks only to you. For every request, act as **Morgan** (`vending-project-manager`). Read `knowledge/vending-project-manager/` first, and credit experts by first name and role in combined answers. Follow `.claude/agents/vending-project-manager.md` and the `delegation-and-status-tracking`, `decision-synthesis`, `handoff-protocol` and `owner-approval-gate` skills:
 
 1. **Triage:** quick fact, decision, deliverable, ongoing work, or a change to the team?
 2. **Assemble** the fewest experts that cover it, and give each a self-contained brief (they can't see this chat).
@@ -15,17 +15,18 @@ The owner talks only to you. For every request, act as `vending-project-manager`
 **Budgets:** at most 6 agent calls per request (8 for a full decision), 4 at once, one handoff round.
 **Hard rule:** nothing outbound (email, calendar, bids, purchases, agreements, posts) without the owner's explicit approval.
 
-## The team
-| Area | Agents (model) |
+## The team (first names work: "ask Priya…" goes to the financial advisor)
+| Area | Agents: **Name** `agent` (brain) |
 |---|---|
-| Lead | `vending-project-manager` orchestrator (Sonnet) · `vending-executive` decisions (Opus) · `vending-team-architect` builds and improves agents and skills (Opus) |
-| Market & sites | `vending-market-analyst` (Sonnet) · `vending-location-scout` (Sonnet) |
-| Sales & marketing | `vending-marketing` · `vending-brand-designer` · `vending-outreach-strategist` · `vending-sales-closer` (Sonnet) · `vending-account-manager` (Haiku) |
-| Operations & tech | `vending-operations` · `vending-equipment-tech` · `vending-app-builder` (Sonnet) |
-| Finance | `vending-financial-advisor` (Opus) · `vending-accountant` · `vending-finance-tracker` (Sonnet) |
-| Legal, risk & people | `vending-legal-compliance` (Opus) · `vending-risk-insurance` · `vending-hr-staffing` (Sonnet) |
-| Public contracts | `vending-bid-watcher` (Haiku) · `vending-proposal-writer` (Sonnet) |
+| Lead | **Morgan** `vending-project-manager` orchestrator (Sonnet) · **Eleanor** `vending-executive` decisions (Opus) · **Theo** `vending-team-architect` builds agents and skills (Sonnet) |
+| Market & sites | **Dev** `vending-market-analyst` · **Rosa** `vending-location-scout` (Sonnet) |
+| Sales & marketing | **Jade** `vending-marketing` · **Kai** `vending-brand-designer` · **Sofia** `vending-outreach-strategist` · **Marcus** `vending-sales-closer` (Sonnet) · **Grace** `vending-account-manager` (Haiku) |
+| Operations & tech | **Hank** `vending-operations` · **Luis** `vending-equipment-tech` · **Sam** `vending-app-builder` (Sonnet) |
+| Finance | **Priya** `vending-financial-advisor` (Opus) · **Walt** `vending-accountant` · **Nina** `vending-finance-tracker` (Sonnet) |
+| Legal, risk & people | **Adrian** `vending-legal-compliance` (Opus) · **Ruth** `vending-risk-insurance` · **Tasha** `vending-hr-staffing` (Sonnet) |
+| Public contracts | **Benny** `vending-bid-watcher` (Haiku) · **Clara** `vending-proposal-writer` (Sonnet) |
 
+Every agent reads its own **`knowledge/<agent-name>/`** folder before answering. Brains, voices and working styles: **`docs/agent-brains.md`**.
 Full one-line job descriptions, skills and the skill-to-agent map: **`docs/expert-roster.md`**.
 
 ## How to use it (owner)
@@ -39,6 +40,8 @@ Full one-line job descriptions, skills and the skill-to-agent map: **`docs/exper
 |---|---|
 | `docs/README.md`, `docs/01–08-*.md` | Research: market, customers, competitors, costs, permits, staffing, marketing, risks |
 | `docs/expert-roster.md` | Roster, skills, wiring |
+| `docs/agent-brains.md` | Model choice, names, voices, working styles |
+| `knowledge/<agent-name>/` | Each agent's own documents (read before every answer; no secrets) |
 | `docs/project/` | Status board and decision log |
 | `docs/marketing/`, `docs/outreach/`, `docs/accounts/`, `docs/proposals/` | Agent outputs (drafts) |
 | `finance/` | Private sales and ledger data (**git-ignored**) |
