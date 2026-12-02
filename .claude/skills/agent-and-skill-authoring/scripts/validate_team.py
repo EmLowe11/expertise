@@ -99,7 +99,7 @@ for p in sorted(glob.glob(os.path.join(AGENTS, "**", "*.md"), recursive=True)):
         err(f"{n}: missing knowledge/{n}/README.md")
     if f"knowledge/{n}/" not in body or "Step 0" not in body:
         err(f"{n}: prompt lacks 'Step 0' instruction to read knowledge/{n}/")
-    if not re.search(r"^## Persona", body, re.M):
+    if not re.search(r"^## Persona[ \t]*$", body, re.M):
         err(f"{n}: no '## Persona' section (name, voice, working style)")
     else:
         pm = re.search(r"You are \*\*(\w+)\*\*", body)
